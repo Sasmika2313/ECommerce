@@ -1,0 +1,28 @@
+# .NET
+**/bin/
+**/obj/
+**/.vs/
+*.user
+*.suo
+
+# Secrets and local settings
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/secrets.json
+
+# Angular
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local database configuration
+ECommerce.Api/appsettings.json
