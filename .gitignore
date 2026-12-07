@@ -25,5 +25,8 @@
 Thumbs.db
 
 # Local database configuration
-ECommerce.Api/appsettings.json**/TestResults/
+ECommerce.Api/appsettings.json
+
+# Test and coverage reports
+**/TestResults/
 **/CoverageReport/
