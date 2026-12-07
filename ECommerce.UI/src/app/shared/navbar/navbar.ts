@@ -1,3 +1,4 @@
+
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -8,6 +9,10 @@ import { RouterLink } from '@angular/router';
   template: `
     <nav class="p-3">
       <a routerLink="/">Home</a>
+      |
+      <a routerLink="/categories">Categories</a>
+      |
+      <a routerLink="/products">Products</a>
     </nav>
   `
 })

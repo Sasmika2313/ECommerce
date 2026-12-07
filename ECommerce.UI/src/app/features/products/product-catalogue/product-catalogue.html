@@ -1,0 +1,162 @@
+
+<div class="product-page">
+  <h2>Product Catalogue</h2>
+  <p class="subtitle">Add, view and manage your products.</p>
+
+  <div class="product-form">
+    <h3>{{ selectedProductId !== null ? 'Edit Product' : 'Add Product' }}</h3>
+
+    <form (ngSubmit)="saveProduct()">
+      <div class="form-group">
+        <label for="productName">Product Name</label>
+        <input id="productName"
+               type="text"
+               name="productName"
+               [(ngModel)]="productName"
+               maxlength="150"
+               required
+               placeholder="Enter product name">
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description"
+                  name="description"
+                  [(ngModel)]="description"
+                  maxlength="1000"
+                  placeholder="Enter product description">
+        </textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="price">Price</label>
+        <input id="price"
+               type="number"
+               name="price"
+               [(ngModel)]="price"
+               min="0.01"
+               step="0.01"
+               required>
+      </div>
+
+      <div class="form-group">
+        <label for="stock">Stock</label>
+        <input id="stock"
+               type="number"
+               name="stock"
+               [(ngModel)]="stock"
+               min="0"
+               step="1"
+               required>
+      </div>
+
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category"
+                name="categoryId"
+                [(ngModel)]="categoryId"
+                required>
+          <option [ngValue]="null">Select a category</option>
+          @for (category of categories; track category.categoryId) {
+          <option [ngValue]="category.categoryId">
+            {{ category.categoryName }}
+          </option>
+          }
+        </select>
+      </div>
+
+      @if (selectedProductId !== null) {
+      <div class="form-group">
+        <label>
+          <input type="checkbox"
+                 name="isActive"
+                 [(ngModel)]="isActive">
+          Active
+        </label>
+      </div>
+      }
+
+      <button type="submit">
+        {{ selectedProductId !== null ? 'Update Product' : 'Add Product' }}
+      </button>
+
+      @if (selectedProductId !== null) {
+      <button type="button" class="cancel-button" (click)="resetForm()">
+        Cancel
+      </button>
+      }
+    </form>
+
+    @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+    }
+
+    @if (successMessage) {
+    <p class="success">{{ successMessage }}</p>
+    }
+  </div>
+
+  <div class="product-list">
+    <h3>Products</h3>
+
+    @if (isLoading) {
+    <p>Loading products...</p>
+    } @else if (products.length === 0) {
+    <p>No products found. Add your first product above.</p>
+    } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Product</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (product of products; track product.productId) {
+        <tr>
+          <td>{{ product.productId }}</td>
+          <td>{{ product.productName }}</td>
+          <td>₹{{ product.price }}</td>
+          <td>{{ product.stock }}</td>
+          <td>{{ product.categoryName }}</td>
+          <td>{{ product.isActive ? 'Active' : 'Inactive' }}</td>
+          <td>
+            <button type="button" (click)="viewProduct(product)">
+              View
+            </button>
+
+            <button type="button" (click)="editProduct(product)">
+              Edit
+            </button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    }
+  </div>
+
+  @if (selectedProduct) {
+  <div class="product-details">
+    <h3>Product Details</h3>
+
+    <p><strong>ID:</strong> {{ selectedProduct.productId }}</p>
+    <p><strong>Name:</strong> {{ selectedProduct.productName }}</p>
+    <p><strong>Description:</strong> {{ selectedProduct.description }}</p>
+    <p><strong>Price:</strong> ₹{{ selectedProduct.price }}</p>
+    <p><strong>Stock:</strong> {{ selectedProduct.stock }}</p>
+    <p><strong>Category:</strong> {{ selectedProduct.categoryName }}</p>
+    <p><strong>Status:</strong> {{ selectedProduct.isActive ? 'Active' : 'Inactive' }}</p>
+
+    <button type="button" class="cancel-button" (click)="selectedProduct = null">
+      Close
+    </button>
+  </div>
+  }
+</div>
