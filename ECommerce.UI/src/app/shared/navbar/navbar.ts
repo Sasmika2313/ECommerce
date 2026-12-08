@@ -1,31 +1,53 @@
 
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, RouterLinkActive],
   template: `
-    <nav class="p-3">
-      <a routerLink="/">Home</a>
+    <nav class="main-nav">
+      <div class="nav-inner">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link">
+          Home
+        </a>
 
-      @if (authService.isAuthenticated()) {
-        | <a routerLink="/categories">Categories</a>
-        | <a routerLink="/products">Products</a>
-        | <span>{{ authService.currentUser()?.name }}</span>
-        <span>({{ authService.currentUser()?.role }})</span>
-        | <button
-            type="button"
-            class="btn btn-link p-0"
-            (click)="logout()">
+        @if (authService.isAuthenticated()) {
+          <a routerLink="/categories" routerLinkActive="active" class="nav-link">
+            Categories
+          </a>
+
+          <a routerLink="/products" routerLinkActive="active" class="nav-link">
+            Products
+          </a>
+
+          <span class="nav-spacer"></span>
+
+          <span class="nav-user">
+            {{ authService.currentUser()?.name }}
+          </span>
+
+          <span class="nav-role">
+            {{ authService.currentUser()?.role }}
+          </span>
+
+          <button type="button" class="nav-logout" (click)="logout()">
             Logout
           </button>
-      } @else {
-        | <a routerLink="/login">Login</a>
-        | <a routerLink="/register">Register</a>
-      }
+        } @else {
+          <span class="nav-spacer"></span>
+
+          <a routerLink="/login" routerLinkActive="active" class="nav-link">
+            Login
+          </a>
+
+          <a routerLink="/register" class="btn btn-primary">
+            Register
+          </a>
+        }
+      </div>
     </nav>
   `
 })

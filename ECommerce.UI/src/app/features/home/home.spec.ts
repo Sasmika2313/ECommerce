@@ -1,41 +1,63 @@
 
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { Home } from './home';
-import { vi } from 'vitest';
+import { ProductService } from '../../core/services/product.service';
 
 describe('Home', () => {
+  let component: Home;
+  let fixture: ComponentFixture<Home>;
+
+  const mockProducts = [
+    {
+      productId: 1,
+      productName: 'Laptop',
+      description: 'A test laptop',
+      price: 50000,
+      stock: 10,
+      isActive: true,
+      categoryId: 1,
+      categoryName: 'Electronics'
+    }
+  ];
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Home]
+      imports: [Home],
+      providers: [
+        {
+          provide: ProductService,
+          useValue: {
+            getAll: () => of(mockProducts)
+          }
+        }
+      ]
     }).compileComponents();
+
+    fixture = TestBed.createComponent(Home);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(Home);
-    expect(fixture.componentInstance).toBeTruthy();
+    expect(component).toBeTruthy();
   });
 
-  it('should display welcome message', () => {
-    const fixture = TestBed.createComponent(Home);
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.textContent).toContain('Welcome to E-Commerce!');
+  it('should load products', () => {
+    expect(component.products.length).toBe(1);
+    expect(component.products[0].productName).toBe('Laptop');
+    expect(component.isLoading).toBe(false);
   });
 
-  it('should display product name', () => {
-    const fixture = TestBed.createComponent(Home);
-    fixture.detectChanges();
+  it('should filter products by name', () => {
+    component.searchTerm = 'laptop';
 
-    expect(fixture.nativeElement.textContent).toContain('Laptop');
+    expect(component.filteredProducts.length).toBe(1);
   });
 
-  it('should show product selection alert', () => {
-    const fixture = TestBed.createComponent(Home);
-    const alertSpy = vi.spyOn(window, 'alert');
+  it('should show no products for an unmatched search', () => {
+    component.searchTerm = 'phone';
 
-    fixture.componentInstance.onProductSelected('Laptop');
-
-    expect(alertSpy).toHaveBeenCalledWith('Laptop selected!');
-    alertSpy.mockRestore();
+    expect(component.filteredProducts.length).toBe(0);
   });
 });
