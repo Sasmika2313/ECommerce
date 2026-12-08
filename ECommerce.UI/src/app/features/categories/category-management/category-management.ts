@@ -1,7 +1,8 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Category, CategoryService } from '../../../core/services/category.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-category-management',
@@ -11,6 +12,8 @@ import { Category, CategoryService } from '../../../core/services/category.servi
   styleUrl: './category-management.css'
 })
 export class CategoryManagement implements OnInit {
+  authService = inject(AuthService);
+
   categories: Category[] = [];
 
   categoryName = '';
@@ -23,7 +26,10 @@ export class CategoryManagement implements OnInit {
   successMessage = '';
   isLoading = false;
 
-  constructor(private categoryService: CategoryService) { }
+  constructor(
+    private categoryService: CategoryService,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit(): void {
     this.loadCategories();
@@ -32,15 +38,18 @@ export class CategoryManagement implements OnInit {
   loadCategories(): void {
     this.isLoading = true;
     this.errorMessage = '';
+    this.cdr.markForCheck();
 
     this.categoryService.getAll().subscribe({
       next: (data) => {
         this.categories = data;
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.errorMessage = 'Unable to load categories. Check whether the API is running.';
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -68,9 +77,11 @@ export class CategoryManagement implements OnInit {
           this.successMessage = 'Category updated successfully.';
           this.resetForm();
           this.loadCategories();
+          this.cdr.markForCheck();
         },
         error: (error) => {
           this.errorMessage = error.error?.message || 'Unable to update category.';
+          this.cdr.markForCheck();
         }
       });
     } else {
@@ -79,9 +90,11 @@ export class CategoryManagement implements OnInit {
           this.successMessage = 'Category added successfully.';
           this.resetForm();
           this.loadCategories();
+          this.cdr.markForCheck();
         },
         error: (error) => {
           this.errorMessage = error.error?.message || 'Unable to add category.';
+          this.cdr.markForCheck();
         }
       });
     }
@@ -104,4 +117,3 @@ export class CategoryManagement implements OnInit {
     this.selectedIsActive = true;
   }
 }
-

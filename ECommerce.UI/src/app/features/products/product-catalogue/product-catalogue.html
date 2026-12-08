@@ -1,8 +1,9 @@
 
 <div class="product-page">
   <h2>Product Catalogue</h2>
-  <p class="subtitle">Add, view and manage your products.</p>
+  <p class="subtitle">View and explore available products.</p>
 
+  @if (authService.isAdmin()) {
   <div class="product-form">
     <h3>{{ selectedProductId !== null ? 'Edit Product' : 'Add Product' }}</h3>
 
@@ -25,7 +26,7 @@
                   [(ngModel)]="description"
                   maxlength="1000"
                   placeholder="Enter product description">
-        </textarea>
+          </textarea>
       </div>
 
       <div class="form-group">
@@ -95,6 +96,7 @@
     <p class="success">{{ successMessage }}</p>
     }
   </div>
+  }
 
   <div class="product-list">
     <h3>Products</h3>
@@ -102,7 +104,7 @@
     @if (isLoading) {
     <p>Loading products...</p>
     } @else if (products.length === 0) {
-    <p>No products found. Add your first product above.</p>
+    <p>No products found.</p>
     } @else {
     <table>
       <thead>
@@ -131,9 +133,11 @@
               View
             </button>
 
+            @if (authService.isAdmin()) {
             <button type="button" (click)="editProduct(product)">
               Edit
             </button>
+            }
           </td>
         </tr>
         }

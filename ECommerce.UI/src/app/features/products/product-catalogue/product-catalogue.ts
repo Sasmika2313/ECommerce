@@ -1,5 +1,5 @@
 
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Category, CategoryService } from '../../../core/services/category.service';
 import {
@@ -7,6 +7,7 @@ import {
   ProductCreate,
   ProductService
 } from '../../../core/services/product.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-product-catalogue',
@@ -16,6 +17,8 @@ import {
   styleUrl: './product-catalogue.css'
 })
 export class ProductCatalogue implements OnInit {
+  authService = inject(AuthService);
+
   products: Product[] = [];
   categories: Category[] = [];
 
@@ -79,6 +82,11 @@ export class ProductCatalogue implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
 
+    if (!this.authService.isAdmin()) {
+      this.errorMessage = 'Only administrators can manage products.';
+      return;
+    }
+
     if (
       !this.productName.trim() ||
       this.price === null ||
@@ -132,6 +140,8 @@ export class ProductCatalogue implements OnInit {
   }
 
   editProduct(product: Product): void {
+    if (!this.authService.isAdmin()) return;
+
     this.selectedProductId = product.productId;
     this.productName = product.productName;
     this.description = product.description;

@@ -1,8 +1,9 @@
 
 <div class="category-page">
   <h2>Category Management</h2>
-  <p class="subtitle">Add and manage your product categories.</p>
+  <p class="subtitle">View product categories.</p>
 
+  @if (authService.isAdmin()) {
   <div class="category-form">
     <h3>{{ selectedCategoryId !== null ? 'Edit Category' : 'Add Category' }}</h3>
 
@@ -25,7 +26,7 @@
                   [(ngModel)]="description"
                   maxlength="500"
                   placeholder="Enter description">
-        </textarea>
+          </textarea>
       </div>
 
       @if (selectedCategoryId !== null) {
@@ -58,6 +59,7 @@
     <p class="success">{{ successMessage }}</p>
     }
   </div>
+  }
 
   <div class="category-list">
     <h3>Categories</h3>
@@ -65,7 +67,7 @@
     @if (isLoading) {
     <p>Loading categories...</p>
     } @else if (categories.length === 0) {
-    <p>No categories found. Add your first category above.</p>
+    <p>No categories found.</p>
     } @else {
     <table>
       <thead>
@@ -74,7 +76,9 @@
           <th>Category Name</th>
           <th>Description</th>
           <th>Status</th>
+          @if (authService.isAdmin()) {
           <th>Action</th>
+          }
         </tr>
       </thead>
 
@@ -85,11 +89,14 @@
           <td>{{ category.categoryName }}</td>
           <td>{{ category.description }}</td>
           <td>{{ category.isActive ? 'Active' : 'Inactive' }}</td>
+
+          @if (authService.isAdmin()) {
           <td>
             <button type="button" (click)="editCategory(category)">
               Edit
             </button>
           </td>
+          }
         </tr>
         }
       </tbody>

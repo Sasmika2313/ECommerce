@@ -16,6 +16,7 @@ public class ECommerceDbContext : DbContext
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -87,5 +88,47 @@ public class ECommerceDbContext : DbContext
         modelBuilder.Entity<OrderItem>()
             .Property(oi => oi.UnitPrice)
             .HasPrecision(18, 2);
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.Property(u => u.Name)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            entity.Property(u => u.Email)
+                .IsRequired()
+                .HasMaxLength(256);
+
+            entity.Property(u => u.PasswordHash)
+                .IsRequired()
+                .HasMaxLength(500);
+
+            entity.Property(u => u.Role)
+                .IsRequired()
+                .HasMaxLength(20)
+                .HasDefaultValue("Customer");
+
+            entity.Property(u => u.IsActive)
+                .IsRequired()
+                .HasDefaultValue(true);
+
+            entity.HasIndex(u => u.Email)
+                .IsUnique();
+
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_Users_Name",
+                    "LEN(LTRIM(RTRIM([Name]))) > 0");
+
+                table.HasCheckConstraint(
+                    "CK_Users_Email",
+                    "LEN(LTRIM(RTRIM([Email]))) > 0");
+
+                table.HasCheckConstraint(
+                    "CK_Users_Role",
+                    "[Role] IN ('Admin', 'Customer')");
+            });
+        });
     }
 }

@@ -1,5 +1,6 @@
 
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
 public class ProductIntegrationTests : IClassFixture<CustomWebApplicationFactory>
@@ -9,6 +10,9 @@ public class ProductIntegrationTests : IClassFixture<CustomWebApplicationFactory
     public ProductIntegrationTests(CustomWebApplicationFactory factory)
     {
         _client = factory.CreateClient();
+        _client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue(
+                "Bearer", TestAuthHelper.CreateAdminToken());
     }
 
     private async Task<int> CreateCategory()
@@ -61,7 +65,7 @@ public class ProductIntegrationTests : IClassFixture<CustomWebApplicationFactory
 
         var product = new
         {
-            productName = "Wireless Keyboard",
+            productName = $"WirelessKeyboard_{Guid.NewGuid():N}",
             description = "Bluetooth keyboard",
             price = 899.00m,
             stock = 20,

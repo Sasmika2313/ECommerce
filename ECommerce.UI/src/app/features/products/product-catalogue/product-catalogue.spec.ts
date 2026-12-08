@@ -6,12 +6,14 @@ import { vi } from 'vitest';
 import { ProductCatalogue } from './product-catalogue';
 import { ProductService } from '../../../core/services/product.service';
 import { CategoryService } from '../../../core/services/category.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 describe('ProductCatalogue', () => {
   let component: ProductCatalogue;
   let fixture: any;
   let productService: any;
   let categoryService: any;
+  let authService: any;
 
   const mockCategories = [
     {
@@ -46,11 +48,17 @@ describe('ProductCatalogue', () => {
       getAll: vi.fn().mockReturnValue(of(mockCategories))
     };
 
+    authService = {
+      isAdmin: vi.fn().mockReturnValue(true),
+      isAuthenticated: vi.fn().mockReturnValue(true)
+    };
+
     await TestBed.configureTestingModule({
       imports: [ProductCatalogue],
       providers: [
         { provide: ProductService, useValue: productService },
-        { provide: CategoryService, useValue: categoryService }
+        { provide: CategoryService, useValue: categoryService },
+        { provide: AuthService, useValue: authService }
       ]
     }).compileComponents();
 

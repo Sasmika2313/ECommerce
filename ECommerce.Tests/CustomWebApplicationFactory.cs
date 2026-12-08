@@ -13,6 +13,8 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
     {
         var databaseName = $"ECommerceTestDb_{Guid.NewGuid()}";
 
+        builder.UseEnvironment("Testing");
+
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<DbContextOptions<ECommerceDbContext>>();
