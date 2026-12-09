@@ -17,6 +17,8 @@ public class ECommerceDbContext : DbContext
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<Cart> Carts => Set<Cart>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -83,6 +85,12 @@ public class ECommerceDbContext : DbContext
                     "CK_Products_Stock",
                     "[Stock] >= 0");
             });
+
+            entity.HasIndex(p => p.ProductName);
+
+            entity.HasIndex(p => new { p.CategoryId, p.Price });
+
+            entity.HasIndex(p => new { p.IsActive, p.Price });
         });
 
         modelBuilder.Entity<OrderItem>()
@@ -129,6 +137,45 @@ public class ECommerceDbContext : DbContext
                     "CK_Users_Role",
                     "[Role] IN ('Admin', 'Customer')");
             });
+        });
+
+        modelBuilder.Entity<Cart>(entity =>
+        {
+            entity.HasKey(c => c.CartId);
+
+            entity.HasIndex(c => c.UserId)
+                .IsUnique();
+
+            entity.HasOne(c => c.User)
+                .WithOne(u => u.Cart)
+                .HasForeignKey<Cart>(c => c.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CartItem>(entity =>
+        {
+            entity.HasKey(ci => ci.CartItemId);
+
+            entity.HasIndex(ci => new { ci.CartId, ci.ProductId })
+                .IsUnique();
+
+            entity.Property(ci => ci.Quantity)
+                .IsRequired();
+
+            entity.ToTable(table =>
+                table.HasCheckConstraint(
+                    "CK_CartItems_Quantity",
+                    "[Quantity] > 0"));
+
+            entity.HasOne(ci => ci.Cart)
+                .WithMany(c => c.CartItems)
+                .HasForeignKey(ci => ci.CartId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(ci => ci.Product)
+                .WithMany(p => p.CartItems)
+                .HasForeignKey(ci => ci.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }
