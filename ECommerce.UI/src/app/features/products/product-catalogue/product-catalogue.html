@@ -1,62 +1,43 @@
 
 <div class="product-page">
   <h2>Product Catalogue</h2>
-  <p class="subtitle">View and explore available products.</p>
+  <p class="subtitle">View, search, and explore available products.</p>
 
-  @if (authService.isAdmin()) {
+  @if (isAdmin()) {
   <div class="product-form">
     <h3>{{ selectedProductId !== null ? 'Edit Product' : 'Add Product' }}</h3>
 
     <form (ngSubmit)="saveProduct()">
       <div class="form-group">
         <label for="productName">Product Name</label>
-        <input id="productName"
-               type="text"
-               name="productName"
-               [(ngModel)]="productName"
-               maxlength="150"
-               required
+        <input id="productName" type="text" name="productName"
+               [(ngModel)]="productName" maxlength="150" required
                placeholder="Enter product name">
       </div>
 
       <div class="form-group">
         <label for="description">Description</label>
-        <textarea id="description"
-                  name="description"
-                  [(ngModel)]="description"
-                  maxlength="1000"
-                  placeholder="Enter product description">
-          </textarea>
+        <textarea id="description" name="description"
+                  [(ngModel)]="description" maxlength="1000"
+                  placeholder="Enter product description"></textarea>
       </div>
 
       <div class="form-group">
         <label for="price">Price</label>
-        <input id="price"
-               type="number"
-               name="price"
-               [(ngModel)]="price"
-               min="0.01"
-               step="0.01"
-               required>
+        <input id="price" type="number" name="price"
+               [(ngModel)]="price" min="0.01" step="0.01" required>
       </div>
 
       <div class="form-group">
         <label for="stock">Stock</label>
-        <input id="stock"
-               type="number"
-               name="stock"
-               [(ngModel)]="stock"
-               min="0"
-               step="1"
-               required>
+        <input id="stock" type="number" name="stock"
+               [(ngModel)]="stock" min="0" step="1" required>
       </div>
 
       <div class="form-group">
         <label for="category">Category</label>
-        <select id="category"
-                name="categoryId"
-                [(ngModel)]="categoryId"
-                required>
+        <select id="category" name="categoryId"
+                [(ngModel)]="categoryId" required>
           <option [ngValue]="null">Select a category</option>
           @for (category of categories; track category.categoryId) {
           <option [ngValue]="category.categoryId">
@@ -67,11 +48,9 @@
       </div>
 
       @if (selectedProductId !== null) {
-      <div class="form-group">
+      <div class="form-group checkbox-group">
         <label>
-          <input type="checkbox"
-                 name="isActive"
-                 [(ngModel)]="isActive">
+          <input type="checkbox" name="isActive" [(ngModel)]="isActive">
           Active
         </label>
       </div>
@@ -87,80 +66,171 @@
       </button>
       }
     </form>
-
-    @if (errorMessage) {
-    <p class="error">{{ errorMessage }}</p>
-    }
-
-    @if (successMessage) {
-    <p class="success">{{ successMessage }}</p>
-    }
   </div>
   }
 
-  <div class="product-list">
+  <section class="filters">
+    <h3>Find Products</h3>
+
+    <div class="filter-grid">
+      <div class="form-group">
+        <label for="keyword">Keyword</label>
+        <input id="keyword" type="search" name="keyword"
+               [(ngModel)]="keyword" placeholder="Search products...">
+      </div>
+
+      <div class="form-group">
+        <label for="filterCategory">Category</label>
+        <select id="filterCategory" name="filterCategoryId"
+                [(ngModel)]="filterCategoryId">
+          <option [ngValue]="null">All categories</option>
+          @for (category of categories; track category.categoryId) {
+          <option [ngValue]="category.categoryId">
+            {{ category.categoryName }}
+          </option>
+          }
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="minPrice">Minimum price</label>
+        <input id="minPrice" type="number" name="minPrice"
+               [(ngModel)]="minPrice" min="0" placeholder="Minimum">
+      </div>
+
+      <div class="form-group">
+        <label for="maxPrice">Maximum price</label>
+        <input id="maxPrice" type="number" name="maxPrice"
+               [(ngModel)]="maxPrice" min="0" placeholder="Maximum">
+      </div>
+
+      <div class="form-group">
+        <label for="sortBy">Sort by</label>
+        <select id="sortBy" name="sortBy" [(ngModel)]="sortBy">
+          <option value="productName">Product name</option>
+          <option value="price">Price</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="sortOrder">Sort order</label>
+        <select id="sortOrder" name="sortOrder" [(ngModel)]="sortOrder">
+          <option value="asc">Ascending</option>
+          <option value="desc">Descending</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-actions">
+      <button type="button" (click)="applyFilters()">Apply Filters</button>
+      <button type="button" class="cancel-button" (click)="clearFilters()">
+        Clear Filters
+      </button>
+    </div>
+  </section>
+
+  @if (errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+  }
+
+  @if (successMessage) {
+  <p class="success">{{ successMessage }}</p>
+  }
+
+  @if (cartMessage) {
+  <p class="cart-message">{{ cartMessage }}</p>
+  }
+
+  <section class="product-list">
     <h3>Products</h3>
+    <p class="result-count">{{ totalCount }} product(s) found</p>
 
     @if (isLoading) {
     <p>Loading products...</p>
     } @else if (products.length === 0) {
-    <p>No products found.</p>
+    <p>No products found. Try changing your filters.</p>
     } @else {
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Product</th>
-          <th>Price</th>
-          <th>Stock</th>
-          <th>Category</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        @for (product of products; track product.productId) {
-        <tr>
-          <td>{{ product.productId }}</td>
-          <td>{{ product.productName }}</td>
-          <td>₹{{ product.price }}</td>
-          <td>{{ product.stock }}</td>
-          <td>{{ product.categoryName }}</td>
-          <td>{{ product.isActive ? 'Active' : 'Inactive' }}</td>
-          <td>
-            <button type="button" (click)="viewProduct(product)">
-              View
-            </button>
-
-            @if (authService.isAdmin()) {
-            <button type="button" (click)="editProduct(product)">
-              Edit
-            </button>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Category</th>
+            @if (isAdmin()) {
+            <th>Status</th>
             }
-          </td>
-        </tr>
-        }
-      </tbody>
-    </table>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (product of products; track product.productId) {
+          <tr>
+            <td>{{ product.productId }}</td>
+            <td>{{ product.productName }}</td>
+            <td>{{ product.price | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td>{{ product.stock }}</td>
+            <td>{{ product.categoryName }}</td>
+
+            @if (isAdmin()) {
+            <td>{{ product.isActive ? 'Active' : 'Inactive' }}</td>
+            }
+
+            <td class="actions">
+              <button type="button" (click)="viewProduct(product)">View</button>
+              <a [routerLink]="['/products', product.productId]">Details</a>
+
+              @if (isAdmin()) {
+              <button type="button" (click)="editProduct(product)">Edit</button>
+              }
+
+              @if (isCustomer()) {
+              <button type="button" (click)="addToCart(product)"
+                      [disabled]="product.stock <= 0">
+                Add to Cart
+              </button>
+              }
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <button type="button" (click)="changePage(pageNumber - 1)"
+              [disabled]="pageNumber <= 1">
+        Previous
+      </button>
+
+      <span>Page {{ pageNumber }} of {{ totalPages }}</span>
+
+      <button type="button" (click)="changePage(pageNumber + 1)"
+              [disabled]="pageNumber >= totalPages">
+        Next
+      </button>
+    </div>
     }
-  </div>
+  </section>
 
   @if (selectedProduct) {
-  <div class="product-details">
+  <section class="product-details">
     <h3>Product Details</h3>
-
     <p><strong>ID:</strong> {{ selectedProduct.productId }}</p>
     <p><strong>Name:</strong> {{ selectedProduct.productName }}</p>
     <p><strong>Description:</strong> {{ selectedProduct.description }}</p>
-    <p><strong>Price:</strong> ₹{{ selectedProduct.price }}</p>
+    <p><strong>Price:</strong> {{ selectedProduct.price | currency:'INR' }}</p>
     <p><strong>Stock:</strong> {{ selectedProduct.stock }}</p>
     <p><strong>Category:</strong> {{ selectedProduct.categoryName }}</p>
     <p><strong>Status:</strong> {{ selectedProduct.isActive ? 'Active' : 'Inactive' }}</p>
 
-    <button type="button" class="cancel-button" (click)="selectedProduct = null">
+    <button type="button" class="cancel-button"
+            (click)="selectedProduct = null">
       Close
     </button>
-  </div>
+  </section>
   }
 </div>

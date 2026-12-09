@@ -1,0 +1,90 @@
+
+<div class="cart-page">
+  <h2>Shopping Cart</h2>
+  <p class="subtitle">Review and manage the products in your cart.</p>
+
+  @if (errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+  }
+
+  @if (successMessage) {
+  <p class="success">{{ successMessage }}</p>
+  }
+
+  @if (isLoading) {
+  <p>Loading your cart...</p>
+  } @else if (!cart || cart.items.length === 0) {
+  <section class="empty-cart">
+    <h3>Your cart is empty</h3>
+    <p>Explore our products and add something you like.</p>
+    <a routerLink="/products" class="shop-link">Browse Products</a>
+  </section>
+  } @else {
+  <section class="cart-content">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Unit Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (item of cart.items; track item.cartItemId) {
+          <tr>
+            <td>{{ item.productName }}</td>
+            <td>{{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td>
+              <div class="quantity-control">
+                <button type="button"
+                        [disabled]="item.quantity <= 1"
+                        (click)="updateQuantity(item, item.quantity - 1)">
+                  −
+                </button>
+
+                <span>{{ item.quantity }}</span>
+
+                <button type="button"
+                        [disabled]="item.quantity >= item.availableStock"
+                        (click)="updateQuantity(item, item.quantity + 1)">
+                  +
+                </button>
+              </div>
+
+              <small>{{ item.availableStock }} available</small>
+            </td>
+            <td>{{ item.subtotal | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td>
+              <button type="button" class="remove-button"
+                      (click)="removeItem(item)">
+                Remove
+              </button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cart-summary">
+      <h3>Cart Summary</h3>
+      <p>
+        <span>Total items</span>
+        <strong>{{ cart.items.length }}</strong>
+      </p>
+      <p class="total">
+        <span>Total</span>
+        <strong>{{ cart.total | currency:'INR':'symbol':'1.2-2' }}</strong>
+      </p>
+
+      <a routerLink="/products" class="continue-link">
+        Continue Shopping
+      </a>
+    </div>
+  </section>
+  }
+</div>

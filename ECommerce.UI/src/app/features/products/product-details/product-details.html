@@ -1,0 +1,43 @@
+
+<div class="details-page">
+  <a routerLink="/products" class="back-link">← Back to Products</a>
+
+  @if (isLoading) {
+  <p>Loading product...</p>
+  } @else if (errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+  } @else if (product) {
+  <section class="details-card">
+    <span class="category">{{ product.categoryName }}</span>
+    <h2>{{ product.productName }}</h2>
+
+    <p class="description">
+      {{ product.description || 'No description available.' }}
+    </p>
+
+    <p class="price">{{ product.price | currency:'INR':'symbol':'1.2-2' }}</p>
+
+    <p>
+      <strong>Availability:</strong>
+      {{ product.stock > 0 ? product.stock + ' available' : 'Out of stock' }}
+    </p>
+
+    @if (isCustomer()) {
+    <div class="cart-controls">
+      <label for="quantity">Quantity</label>
+      <input id="quantity" type="number" min="1"
+             [max]="product.stock" [(ngModel)]="quantity">
+
+      <button type="button" (click)="addToCart()"
+              [disabled]="product.stock <= 0">
+        Add to Cart
+      </button>
+    </div>
+    }
+
+    @if (cartMessage) {
+    <p class="cart-message">{{ cartMessage }}</p>
+    }
+  </section>
+  }
+</div>

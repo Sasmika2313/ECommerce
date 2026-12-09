@@ -10,18 +10,33 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <nav class="main-nav">
       <div class="nav-inner">
-        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link">
+        <a routerLink="/"
+           routerLinkActive="active"
+           [routerLinkActiveOptions]="{ exact: true }"
+           class="nav-link">
           Home
         </a>
 
         @if (authService.isAuthenticated()) {
-          <a routerLink="/categories" routerLinkActive="active" class="nav-link">
+          <a routerLink="/categories"
+             routerLinkActive="active"
+             class="nav-link">
             Categories
           </a>
 
-          <a routerLink="/products" routerLinkActive="active" class="nav-link">
+          <a routerLink="/products"
+             routerLinkActive="active"
+             class="nav-link">
             Products
           </a>
+
+          @if (authService.currentUser()?.role === 'Customer') {
+            <a routerLink="/cart"
+               routerLinkActive="active"
+               class="nav-link">
+              Cart
+            </a>
+          }
 
           <span class="nav-spacer"></span>
 
@@ -33,13 +48,17 @@ import { AuthService } from '../../core/services/auth.service';
             {{ authService.currentUser()?.role }}
           </span>
 
-          <button type="button" class="nav-logout" (click)="logout()">
+          <button type="button"
+                  class="nav-logout"
+                  (click)="logout()">
             Logout
           </button>
         } @else {
           <span class="nav-spacer"></span>
 
-          <a routerLink="/login" routerLinkActive="active" class="nav-link">
+          <a routerLink="/login"
+             routerLinkActive="active"
+             class="nav-link">
             Login
           </a>
 

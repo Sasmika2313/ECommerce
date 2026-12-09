@@ -1,7 +1,8 @@
 
 .product-page {
   max-width: 1100px;
-  margin: auto;
+  margin: 30px auto;
+  padding: 0 18px;
 }
 
 .subtitle {
@@ -10,6 +11,7 @@
 }
 
 .product-form,
+.filters,
 .product-list,
 .product-details {
   background: #fff;
@@ -44,6 +46,22 @@
     resize: vertical;
   }
 
+.checkbox-group input {
+  margin-right: 8px;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 button {
   padding: 9px 16px;
   border: none;
@@ -51,11 +69,20 @@ button {
   background: #263b58;
   color: white;
   cursor: pointer;
-  margin-right: 8px;
+  margin: 3px;
 }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 
 .cancel-button {
   background: #777;
+}
+
+.table-wrapper {
+  overflow-x: auto;
 }
 
 table {
@@ -74,10 +101,47 @@ th {
   background: #f3f5f8;
 }
 
+.actions {
+  min-width: 180px;
+}
+
+  .actions a {
+    display: inline-block;
+    margin: 3px;
+    color: #2444b5;
+  }
+
+.result-count {
+  color: #666;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
 .error {
   color: #c62828;
 }
 
-.success {
+.success,
+.cart-message {
   color: #218838;
+}
+
+@media (max-width: 600px) {
+  .product-form,
+  .filters,
+  .product-list,
+  .product-details {
+    padding: 14px;
+  }
+
+  .pagination {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
 }

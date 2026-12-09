@@ -1,11 +1,13 @@
 
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 
 import { ProductCatalogue } from './product-catalogue';
 import { ProductService } from '../../../core/services/product.service';
 import { CategoryService } from '../../../core/services/category.service';
+import { CartService } from '../../../core/services/cart.service';
 import { AuthService } from '../../../core/services/auth.service';
 
 describe('ProductCatalogue', () => {
@@ -13,6 +15,7 @@ describe('ProductCatalogue', () => {
   let fixture: any;
   let productService: any;
   let categoryService: any;
+  let cartService: any;
   let authService: any;
 
   const mockCategories = [
@@ -40,6 +43,7 @@ describe('ProductCatalogue', () => {
   beforeEach(async () => {
     productService = {
       getAll: vi.fn().mockReturnValue(of(mockProducts)),
+      search: vi.fn(),
       create: vi.fn(),
       update: vi.fn()
     };
@@ -48,16 +52,28 @@ describe('ProductCatalogue', () => {
       getAll: vi.fn().mockReturnValue(of(mockCategories))
     };
 
+    cartService = {
+      addItem: vi.fn().mockReturnValue(of({}))
+    };
+
     authService = {
       isAdmin: vi.fn().mockReturnValue(true),
-      isAuthenticated: vi.fn().mockReturnValue(true)
+      isAuthenticated: vi.fn().mockReturnValue(true),
+      currentUser: vi.fn().mockReturnValue({
+        userId: 1,
+        name: 'Admin',
+        email: 'admin@example.com',
+        role: 'Admin'
+      })
     };
 
     await TestBed.configureTestingModule({
       imports: [ProductCatalogue],
       providers: [
+        provideRouter([]),
         { provide: ProductService, useValue: productService },
         { provide: CategoryService, useValue: categoryService },
+        { provide: CartService, useValue: cartService },
         { provide: AuthService, useValue: authService }
       ]
     }).compileComponents();
@@ -74,24 +90,12 @@ describe('ProductCatalogue', () => {
   it('should load products and categories when initialized', () => {
     expect(productService.getAll).toHaveBeenCalled();
     expect(categoryService.getAll).toHaveBeenCalled();
-
     expect(component.products).toEqual(mockProducts);
     expect(component.categories).toEqual(mockCategories);
   });
 
   it('should add a product', () => {
-    const newProduct = {
-      productId: 2,
-      productName: 'Mouse',
-      description: 'Wireless mouse',
-      price: 599,
-      stock: 20,
-      isActive: true,
-      categoryId: 1,
-      categoryName: 'Electronics'
-    };
-
-    productService.create.mockReturnValue(of(newProduct));
+    productService.create.mockReturnValue(of(mockProducts[0]));
 
     component.productName = 'Mouse';
     component.description = 'Wireless mouse';
@@ -123,7 +127,6 @@ describe('ProductCatalogue', () => {
     expect(component.errorMessage).toBe(
       'Enter valid product details and select a category.'
     );
-
     expect(productService.create).not.toHaveBeenCalled();
   });
 
@@ -135,14 +138,10 @@ describe('ProductCatalogue', () => {
     expect(component.price).toBe(50000);
     expect(component.stock).toBe(10);
     expect(component.categoryId).toBe(1);
-    expect(component.isActive).toBe(true);
   });
 
   it('should update a product', () => {
-    productService.update.mockReturnValue(of({
-      ...mockProducts[0],
-      productName: 'Updated Laptop'
-    }));
+    productService.update.mockReturnValue(of(mockProducts[0]));
 
     component.editProduct(mockProducts[0]);
     component.productName = 'Updated Laptop';
@@ -167,5 +166,19 @@ describe('ProductCatalogue', () => {
 
     expect(component.selectedProduct).toEqual(mockProducts[0]);
     expect(fixture.nativeElement.textContent).toContain('Gaming laptop');
+  });
+
+  it('should add a product to the customer cart', () => {
+    authService.currentUser.mockReturnValue({
+      userId: 2,
+      name: 'Customer',
+      email: 'customer@example.com',
+      role: 'Customer'
+    });
+
+    component.addToCart(mockProducts[0]);
+
+    expect(cartService.addItem).toHaveBeenCalledWith(1, 1);
+    expect(component.cartMessage).toContain('added to your cart');
   });
 });

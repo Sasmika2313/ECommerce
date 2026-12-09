@@ -54,10 +54,68 @@ describe('ProductService', () => {
     });
 
     const request = httpMock.expectOne(apiUrl);
+    expect(request.request.method).toBe('GET');
+    request.flush(mockProducts);
+  });
+
+  it('should get a product by ID', () => {
+    const mockProduct = {
+      productId: 1,
+      productName: 'Laptop',
+      description: 'Gaming laptop',
+      price: 50000,
+      stock: 10,
+      isActive: true,
+      categoryId: 1,
+      categoryName: 'Electronics'
+    };
+
+    service.getById(1).subscribe(product => {
+      expect(product).toEqual(mockProduct);
+    });
+
+    const request = httpMock.expectOne(`${apiUrl}/1`);
+    expect(request.request.method).toBe('GET');
+    request.flush(mockProduct);
+  });
+
+  it('should search products with filters', () => {
+    const response = {
+      items: [],
+      totalCount: 0,
+      pageNumber: 1,
+      pageSize: 10,
+      totalPages: 0
+    };
+
+    service.search({
+      keyword: 'laptop',
+      categoryId: 1,
+      minPrice: 1000,
+      maxPrice: 60000,
+      sortBy: 'price',
+      sortOrder: 'asc',
+      pageNumber: 1,
+      pageSize: 10
+    }).subscribe(result => {
+      expect(result).toEqual(response);
+    });
+
+    const request = httpMock.expectOne(
+      request => request.url === `${apiUrl}/search`
+    );
 
     expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('keyword')).toBe('laptop');
+    expect(request.request.params.get('categoryId')).toBe('1');
+    expect(request.request.params.get('minPrice')).toBe('1000');
+    expect(request.request.params.get('maxPrice')).toBe('60000');
+    expect(request.request.params.get('sortBy')).toBe('price');
+    expect(request.request.params.get('sortOrder')).toBe('asc');
+    expect(request.request.params.get('pageNumber')).toBe('1');
+    expect(request.request.params.get('pageSize')).toBe('10');
 
-    request.flush(mockProducts);
+    request.flush(response);
   });
 
   it('should create a product', () => {
@@ -81,10 +139,8 @@ describe('ProductService', () => {
     });
 
     const request = httpMock.expectOne(apiUrl);
-
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual(product);
-
     request.flush(response);
   });
 
@@ -109,10 +165,8 @@ describe('ProductService', () => {
     });
 
     const request = httpMock.expectOne(`${apiUrl}/1`);
-
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual(product);
-
     request.flush(response);
   });
 });
