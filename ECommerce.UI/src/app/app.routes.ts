@@ -1,4 +1,3 @@
-
 import { Routes } from '@angular/router';
 
 import { Home } from './features/home/home';
@@ -6,6 +5,10 @@ import { CategoryManagement } from './features/categories/category-management/ca
 import { ProductCatalogue } from './features/products/product-catalogue/product-catalogue';
 import { ProductDetails } from './features/products/product-details/product-details';
 import { ShoppingCart } from './features/cart/shopping-cart/shopping-cart';
+import { Checkout } from './features/orders/checkout/checkout';
+import { OrderConfirmation } from './features/orders/order-confirmation/order-confirmation';
+import { OrderHistory } from './features/orders/order-history/order-history';
+import { OrderDetails } from './features/orders/order-details/order-details';
 import { Login } from './features/auth/login/login';
 import { Register } from './features/auth/register/register';
 
@@ -38,6 +41,30 @@ export const routes: Routes = [
   {
     path: 'cart',
     component: ShoppingCart,
+    canActivate: [authGuard]
+  },
+
+  {
+    path: 'checkout',
+    component: Checkout,
+    canActivate: [authGuard]
+  },
+
+  {
+    path: 'order-confirmation/:id',
+    component: OrderConfirmation,
+    canActivate: [authGuard]
+  },
+
+  {
+    path: 'orders',
+    component: OrderHistory,
+    canActivate: [authGuard]
+  },
+
+  {
+    path: 'orders/:id',
+    component: OrderDetails,
     canActivate: [authGuard]
   },
 

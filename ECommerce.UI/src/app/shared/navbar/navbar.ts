@@ -36,6 +36,12 @@ import { AuthService } from '../../core/services/auth.service';
                class="nav-link">
               Cart
             </a>
+
+            <a routerLink="/orders"
+               routerLinkActive="active"
+               class="nav-link">
+              My Orders
+            </a>
           }
 
           <span class="nav-spacer"></span>
