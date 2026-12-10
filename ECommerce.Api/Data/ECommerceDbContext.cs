@@ -16,6 +16,7 @@ public class ECommerceDbContext : DbContext
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
@@ -93,9 +94,119 @@ public class ECommerceDbContext : DbContext
             entity.HasIndex(p => new { p.IsActive, p.Price });
         });
 
-        modelBuilder.Entity<OrderItem>()
-            .Property(oi => oi.UnitPrice)
-            .HasPrecision(18, 2);
+        modelBuilder.Entity<Order>(entity =>
+        {
+            entity.HasKey(o => o.OrderId);
+
+            entity.Property(o => o.OrderDate)
+                .IsRequired();
+
+            entity.Property(o => o.TotalAmount)
+                .HasPrecision(18, 2);
+
+            entity.Property(o => o.OrderStatus)
+                .IsRequired()
+                .HasMaxLength(30)
+                .HasDefaultValue("Pending");
+
+            entity.Property(o => o.DeliveryAddress)
+                .IsRequired()
+                .HasMaxLength(500);
+
+            entity.HasIndex(o => o.UserId);
+
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_Orders_TotalAmount",
+                    "[TotalAmount] >= 0");
+
+                table.HasCheckConstraint(
+                    "CK_Orders_OrderStatus",
+                    "[OrderStatus] IN ('Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled')");
+
+                table.HasCheckConstraint(
+                    "CK_Orders_DeliveryAddress",
+                    "LEN(LTRIM(RTRIM([DeliveryAddress]))) > 0");
+            });
+
+            entity.HasOne(o => o.User)
+                .WithMany(u => u.Orders)
+                .HasForeignKey(o => o.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<OrderItem>(entity =>
+        {
+            entity.HasKey(oi => oi.OrderItemId);
+
+            entity.Property(oi => oi.Quantity)
+                .IsRequired();
+
+            entity.Property(oi => oi.UnitPrice)
+                .HasPrecision(18, 2);
+
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_OrderItems_Quantity",
+                    "[Quantity] > 0");
+
+                table.HasCheckConstraint(
+                    "CK_OrderItems_UnitPrice",
+                    "[UnitPrice] >= 0");
+            });
+
+            entity.HasOne(oi => oi.Order)
+                .WithMany(o => o.OrderItems)
+                .HasForeignKey(oi => oi.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(oi => oi.Product)
+                .WithMany()
+                .HasForeignKey(oi => oi.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Payment>(entity =>
+        {
+            entity.HasKey(p => p.PaymentId);
+
+            entity.Property(p => p.PaymentMethod)
+                .IsRequired()
+                .HasMaxLength(50);
+
+            entity.Property(p => p.Amount)
+                .HasPrecision(18, 2);
+
+            entity.Property(p => p.PaymentStatus)
+                .IsRequired()
+                .HasMaxLength(30)
+                .HasDefaultValue("Pending");
+
+            entity.HasIndex(p => p.OrderId)
+                .IsUnique();
+
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_Payments_Amount",
+                    "[Amount] >= 0");
+
+                table.HasCheckConstraint(
+                    "CK_Payments_PaymentMethod",
+                    "LEN(LTRIM(RTRIM([PaymentMethod]))) > 0");
+
+                table.HasCheckConstraint(
+                    "CK_Payments_PaymentStatus",
+                    "[PaymentStatus] IN ('Pending', 'Completed', 'Failed', 'Refunded')");
+            });
+
+            entity.HasOne(p => p.Order)
+                .WithOne(o => o.Payment)
+                .HasForeignKey<Payment>(p => p.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
 
         modelBuilder.Entity<User>(entity =>
         {

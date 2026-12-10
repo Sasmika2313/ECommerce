@@ -16,4 +16,6 @@ public class User
     public bool IsActive { get; set; } = true;
 
     public Cart? Cart { get; set; }
+
+    public ICollection<Order> Orders { get; set; } = new List<Order>();
 }
