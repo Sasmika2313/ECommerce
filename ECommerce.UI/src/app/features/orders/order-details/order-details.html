@@ -1,0 +1,86 @@
+<div class="order-details-page">
+  <div class="header-row">
+    <h2>Order Details</h2>
+    <a routerLink="/orders" class="btn btn-secondary">Back to My Orders</a>
+  </div>
+
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  }
+
+  @if (successMessage) {
+    <p class="success">{{ successMessage }}</p>
+  }
+
+  @if (isLoading) {
+    <p>Loading order details...</p>
+  } @else if (order) {
+    <section class="details-card">
+      <div class="details-meta">
+        <div>
+          <span>Order Number</span>
+          <strong>#{{ order.orderId }}</strong>
+        </div>
+        <div>
+          <span>Order Date</span>
+          <strong>{{ order.orderDate | date:'medium' }}</strong>
+        </div>
+        <div>
+          <span>Order Status</span>
+          <strong class="status-text">{{ order.orderStatus }}</strong>
+        </div>
+        <div>
+          <span>Payment</span>
+          <strong>
+            {{ order.payment?.paymentMethod || 'N/A' }}
+            ({{ order.payment?.paymentStatus || 'N/A' }})
+          </strong>
+        </div>
+      </div>
+
+      <div class="address-box">
+        <span>Delivery Address</span>
+        <p>{{ order.deliveryAddress }}</p>
+      </div>
+
+      <h3>Items</h3>
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Unit Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of order.items; track item.orderItemId) {
+            <tr>
+              <td>{{ item.productName }}</td>
+              <td>{{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.subtotal | currency:'INR':'symbol':'1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <div class="details-footer">
+        <div class="total-amount">
+          <span>Total Amount</span>
+          <strong>{{ order.totalAmount | currency:'INR':'symbol':'1.2-2' }}</strong>
+        </div>
+
+        @if (canCancel) {
+          <button
+            type="button"
+            class="btn btn-danger"
+            [disabled]="isCancelling"
+            (click)="cancelOrder()">
+            {{ isCancelling ? 'Cancelling...' : 'Cancel Order' }}
+          </button>
+        }
+      </div>
+    </section>
+  }
+</div>
