@@ -14,3 +14,4 @@ public class CheckoutRequestDto
 
     public bool SimulatePaymentFailure { get; set; } = false;
 }
+

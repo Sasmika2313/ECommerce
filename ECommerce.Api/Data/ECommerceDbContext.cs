@@ -20,6 +20,7 @@ public class ECommerceDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<Inventory> Inventories => Set<Inventory>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -88,10 +89,41 @@ public class ECommerceDbContext : DbContext
             });
 
             entity.HasIndex(p => p.ProductName);
-
             entity.HasIndex(p => new { p.CategoryId, p.Price });
-
             entity.HasIndex(p => new { p.IsActive, p.Price });
+        });
+
+        modelBuilder.Entity<Inventory>(entity =>
+        {
+            entity.HasKey(i => i.InventoryId);
+
+            entity.Property(i => i.AvailableStock)
+                .IsRequired();
+
+            entity.Property(i => i.ReorderLevel)
+                .IsRequired();
+
+            entity.Property(i => i.LastUpdated)
+                .IsRequired();
+
+            entity.HasIndex(i => i.ProductId)
+                .IsUnique();
+
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_Inventory_AvailableStock",
+                    "[AvailableStock] >= 0");
+
+                table.HasCheckConstraint(
+                    "CK_Inventory_ReorderLevel",
+                    "[ReorderLevel] >= 0");
+            });
+
+            entity.HasOne(i => i.Product)
+                .WithOne(p => p.Inventory)
+                .HasForeignKey<Inventory>(i => i.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Order>(entity =>

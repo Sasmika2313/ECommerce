@@ -8,3 +8,4 @@ public class PaymentResponseDto
     public decimal Amount { get; set; }
     public string PaymentStatus { get; set; } = string.Empty;
 }
+

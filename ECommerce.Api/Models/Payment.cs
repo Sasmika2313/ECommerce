@@ -10,3 +10,4 @@ public class Payment
     public decimal Amount { get; set; }
     public string PaymentStatus { get; set; } = "Pending";
 }
+

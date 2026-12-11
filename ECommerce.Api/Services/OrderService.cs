@@ -67,6 +67,7 @@ public class OrderService
             var cart = await _context.Carts
                 .Include(c => c.CartItems)
                 .ThenInclude(ci => ci.Product)
+                .ThenInclude(p => p.Inventory)
                 .FirstOrDefaultAsync(c => c.UserId == userId);
 
             if (cart == null || cart.CartItems.Count == 0)
@@ -86,15 +87,26 @@ public class OrderService
                         $"Product '{cartItem.Product?.ProductName ?? cartItem.ProductId.ToString()}' is unavailable.");
                 }
 
-                if (cartItem.Quantity > cartItem.Product.Stock)
+                var availableStock = cartItem.Product.Inventory?.AvailableStock
+     ?? cartItem.Product.Stock;
+
+                if (cartItem.Quantity > availableStock)
                 {
                     throw new ArgumentException(
-                        $"Insufficient stock for '{cartItem.Product.ProductName}'. Available stock: {cartItem.Product.Stock}.");
+                        $"Insufficient stock for '{cartItem.Product.ProductName}'. Available stock: {availableStock}.");
                 }
 
                 var unitPrice = cartItem.Product.Price;
-                cartItem.Product.Stock -= cartItem.Quantity;
 
+                availableStock -= cartItem.Quantity;
+
+                cartItem.Product.Stock = availableStock;
+
+                if (cartItem.Product.Inventory != null)
+                {
+                    cartItem.Product.Inventory.AvailableStock = availableStock;
+                    cartItem.Product.Inventory.LastUpdated = DateTime.UtcNow;
+                }
                 orderItems.Add(new OrderItem
                 {
                     ProductId = cartItem.ProductId,
@@ -210,6 +222,7 @@ public class OrderService
             var order = await _context.Orders
                 .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product)
+                .ThenInclude(p => p.Inventory)
                 .Include(o => o.Payment)
                 .FirstOrDefaultAsync(o => o.OrderId == orderId);
 
@@ -271,6 +284,7 @@ public class OrderService
             var order = await _context.Orders
                 .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product)
+                .ThenInclude(p => p.Inventory)
                 .Include(o => o.Payment)
                 .FirstOrDefaultAsync(o => o.OrderId == orderId);
 
@@ -334,6 +348,14 @@ public class OrderService
         foreach (var item in order.OrderItems)
         {
             item.Product.Stock += item.Quantity;
+
+            if (item.Product.Inventory != null)
+            {
+                item.Product.Inventory.AvailableStock =
+                    item.Product.Stock;
+
+                item.Product.Inventory.LastUpdated = DateTime.UtcNow;
+            }
         }
 
         if (order.Payment != null)

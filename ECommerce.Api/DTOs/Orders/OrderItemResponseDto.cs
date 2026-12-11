@@ -9,3 +9,4 @@ public class OrderItemResponseDto
     public decimal UnitPrice { get; set; }
     public decimal Subtotal => Quantity * UnitPrice;
 }
+

@@ -32,6 +32,8 @@ builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<InventoryService>();
+builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserSeeder>();
@@ -66,12 +68,19 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-if (app.Configuration.GetValue<bool>("SeedUsers:Enabled"))
+using (var scope = app.Services.CreateScope())
 {
-    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<ECommerceDbContext>();
+    if (db.Database.IsRelational())
+    {
+        await db.Database.MigrateAsync();
+    }
 
-    var seeder = scope.ServiceProvider.GetRequiredService<UserSeeder>();
-    await seeder.SeedAsync();
+    if (app.Configuration.GetValue<bool>("SeedUsers:Enabled"))
+    {
+        var seeder = scope.ServiceProvider.GetRequiredService<UserSeeder>();
+        await seeder.SeedAsync();
+    }
 }
 
 if (app.Environment.IsDevelopment())

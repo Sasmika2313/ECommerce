@@ -8,3 +8,4 @@ public class UpdateOrderStatusDto
     [StringLength(30)]
     public string OrderStatus { get; set; } = string.Empty;
 }
+
