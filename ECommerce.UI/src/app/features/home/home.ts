@@ -131,9 +131,11 @@ export class Home implements OnInit {
         this.isLoading = false;
         this.cdr.markForCheck();
       },
-      error: () => {
+      error: err => {
         this.errorMessage =
-          'Unable to load products. Please check that the API is running.';
+          err?.status === 401
+            ? 'Please sign in to view products.'
+            : 'Unable to load products. Please check that the API is running.';
         this.isLoading = false;
         this.cdr.markForCheck();
       }

@@ -154,3 +154,4 @@ describe('Checkout', () => {
     expect(component.isSubmitting).toBe(false);
   });
 });
+

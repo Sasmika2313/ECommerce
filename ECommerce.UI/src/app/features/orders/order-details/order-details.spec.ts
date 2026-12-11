@@ -89,3 +89,4 @@ describe('OrderDetails', () => {
     expect(component.errorMessage).toBe('Order cannot be cancelled.');
   });
 });
+

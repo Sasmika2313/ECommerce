@@ -1,3 +1,4 @@
+
 import { Routes } from '@angular/router';
 
 import { Home } from './features/home/home';
@@ -12,7 +13,10 @@ import { OrderDetails } from './features/orders/order-details/order-details';
 import { Login } from './features/auth/login/login';
 import { Register } from './features/auth/register/register';
 
-import { authGuard } from './core/guards/auth.guard';
+import { Dashboard } from './features/admin/dashboard/dashboard';
+import { Inventory } from './features/admin/inventory/inventory';
+
+import { authGuard, adminGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -66,6 +70,18 @@ export const routes: Routes = [
     path: 'orders/:id',
     component: OrderDetails,
     canActivate: [authGuard]
+  },
+
+  {
+    path: 'admin/dashboard',
+    component: Dashboard,
+    canActivate: [adminGuard]
+  },
+
+  {
+    path: 'admin/inventory',
+    component: Inventory,
+    canActivate: [adminGuard]
   },
 
   { path: '**', redirectTo: '' }

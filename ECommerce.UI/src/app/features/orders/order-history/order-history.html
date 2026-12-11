@@ -42,7 +42,7 @@
               </td>
               <td>{{ order.payment?.paymentStatus || 'N/A' }}</td>
               <td>
-                <a [routerLink]="['/orders', order.orderId]" class="btn btn-secondary">
+                <a [routerLink]="['/orders', order.orderId]" class="btn btn-outline">
                   View Details
                 </a>
               </td>
@@ -53,3 +53,4 @@
     </div>
   }
 </div>
+

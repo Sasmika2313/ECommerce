@@ -1,0 +1,187 @@
+
+<div class="inventory-page">
+
+  <div class="inventory-heading">
+    <div>
+      <h2>Inventory Management</h2>
+      <p>Monitor stock levels and adjust product inventory.</p>
+    </div>
+
+    <button class="refresh-button" (click)="loadInventory()">
+      Refresh
+    </button>
+  </div>
+
+  <div class="inventory-summary">
+
+    <div class="summary-card">
+      <span>Total Products</span>
+      <strong>{{ inventoryItems().length }}</strong>
+    </div>
+
+    <div class="summary-card low-summary">
+      <span>Low Stock</span>
+      <strong>{{ lowStockCount() }}</strong>
+    </div>
+
+    <div class="summary-card out-summary">
+      <span>Out of Stock</span>
+      <strong>{{ outOfStockCount() }}</strong>
+    </div>
+
+  </div>
+
+  @if (errorMessage()) {
+  <div class="message error-message">
+    {{ errorMessage() }}
+  </div>
+  }
+
+  @if (successMessage()) {
+  <div class="message success-message">
+    {{ successMessage() }}
+  </div>
+  }
+
+  @if (selectedProductId() !== null) {
+  <section class="adjustment-panel">
+
+    <div class="panel-heading">
+      <h3>Update Inventory</h3>
+
+      <button class="close-button" (click)="cancelSelection()">
+        ✕
+      </button>
+    </div>
+
+    <div class="adjustment-form">
+
+      <div class="form-group">
+        <label for="quantity">
+          Stock Adjustment
+        </label>
+
+        <input id="quantity"
+               type="number"
+               class="form-control"
+               name="quantity"
+               [(ngModel)]="adjustmentQuantity">
+
+        <small>
+          Positive number adds stock. Negative number removes stock.
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="reason">Reason</label>
+
+        <input id="reason"
+               type="text"
+               class="form-control"
+               name="reason"
+               [(ngModel)]="adjustmentReason"
+               placeholder="Example: New stock received">
+      </div>
+
+      <button class="primary-button" (click)="adjustStock()">
+        Apply Stock Adjustment
+      </button>
+
+      <div class="form-group reorder-group">
+        <label for="reorderLevel">Reorder Level</label>
+
+        <input id="reorderLevel"
+               type="number"
+               min="0"
+               class="form-control"
+               name="reorderLevel"
+               [(ngModel)]="reorderLevelValue">
+      </div>
+
+      <button class="secondary-button" (click)="updateReorderLevel()">
+        Update Reorder Level
+      </button>
+
+    </div>
+  </section>
+  }
+
+  <section class="inventory-list">
+
+    <div class="list-heading">
+      <h3>Product Inventory</h3>
+
+      <div class="filter-buttons">
+        <button [class.active]="selectedFilter() === 'all'"
+                (click)="changeFilter('all')">
+          All
+        </button>
+
+        <button [class.active]="selectedFilter() === 'low'"
+                (click)="changeFilter('low')">
+          Low Stock
+        </button>
+
+        <button [class.active]="selectedFilter() === 'out'"
+                (click)="changeFilter('out')">
+          Out of Stock
+        </button>
+      </div>
+    </div>
+
+    @if (isLoading()) {
+    <p class="loading">Loading inventory...</p>
+    } @else if (filteredItems().length === 0) {
+    <p class="empty-message">No inventory records found.</p>
+    } @else {
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Available Stock</th>
+            <th>Reorder Level</th>
+            <th>Status</th>
+            <th>Last Updated</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (item of filteredItems(); track item.productId) {
+          <tr>
+            <td>{{ item.productName }}</td>
+
+            <td>{{ item.availableStock }}</td>
+
+            <td>{{ item.reorderLevel }}</td>
+
+            <td>
+              @if (item.isOutOfStock) {
+              <span class="status out">Out of Stock</span>
+              } @else if (item.isLowStock) {
+              <span class="status low">Low Stock</span>
+              } @else {
+              <span class="status normal">In Stock</span>
+              }
+            </td>
+
+            <td>{{ item.lastUpdated | date:'medium' }}</td>
+
+            <td>
+              <button class="edit-button"
+                      (click)="selectProduct(item)">
+                Manage
+              </button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    }
+
+  </section>
+</div>

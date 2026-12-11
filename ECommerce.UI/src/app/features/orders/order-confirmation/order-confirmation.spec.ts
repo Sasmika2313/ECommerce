@@ -67,3 +67,4 @@ describe('OrderConfirmation', () => {
     expect(component.order).toEqual(mockOrder);
   });
 });
+

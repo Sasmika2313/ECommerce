@@ -55,3 +55,4 @@ describe('OrderHistory', () => {
     expect(component.orders[0].orderId).toBe(55);
   });
 });
+
