@@ -6,17 +6,36 @@ using Microsoft.IdentityModel.Tokens;
 
 public static class TestAuthHelper
 {
-    private const string Key = "TestKey12345678901234567890123456789012";
+    private const string Key =
+        "TestKey12345678901234567890123456789012";
 
-    public static string CreateAdminToken() => CreateToken("Admin");
+    public static string CreateAdminToken() =>
+        CreateToken("Admin", "1");
 
-    public static string CreateCustomerToken() => CreateToken("Customer");
+    public static string CreateCustomerToken() =>
+        CreateToken("Customer", "1");
 
-    public static string CreateToken(string role, DateTime? expires = null)
+    public static string CreateCustomerTokenForUser(string userId) =>
+        CreateToken("Customer", userId);
+
+    public static string CreateToken(
+        string role,
+        DateTime? expires = null)
+    {
+        return CreateToken(
+            role,
+            "1",
+            expires);
+    }
+
+    private static string CreateToken(
+        string role,
+        string userId,
+        DateTime? expires = null)
     {
         var claims = new[]
         {
-            new Claim(ClaimTypes.NameIdentifier, "1"),
+            new Claim(ClaimTypes.NameIdentifier, userId),
             new Claim(ClaimTypes.Name, $"Test {role}"),
             new Claim(ClaimTypes.Email, $"{role.ToLower()}@test.com"),
             new Claim(ClaimTypes.Role, role)
