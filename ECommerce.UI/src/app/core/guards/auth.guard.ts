@@ -24,3 +24,16 @@ export const adminGuard: CanActivateFn = () => {
     ? true
     : router.createUrlTree(['/']);
 };
+
+export const customerGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  if (!authService.isAuthenticated()) {
+    return router.createUrlTree(['/login']);
+  }
+
+  return authService.currentUser()?.role === 'Customer'
+    ? true
+    : router.createUrlTree(['/']);
+};

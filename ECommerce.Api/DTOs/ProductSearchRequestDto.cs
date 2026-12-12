@@ -1,21 +1,34 @@
+using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Api.DTOs;
 
 public class ProductSearchRequestDto
 {
-	public string? Keyword { get; set; }
+    [StringLength(100)]
+    public string? Keyword { get; set; }
 
-	public int? CategoryId { get; set; }
+    [Range(1, int.MaxValue)]
+    public int? CategoryId { get; set; }
 
-	public decimal? MinPrice { get; set; }
+    [Range(typeof(decimal), "0", "999999999")]
+    public decimal? MinPrice { get; set; }
 
-	public decimal? MaxPrice { get; set; }
+    [Range(typeof(decimal), "0", "999999999")]
+    public decimal? MaxPrice { get; set; }
 
-	public string SortBy { get; set; } = "productName";
+    [RegularExpression(
+        "^(?i)(price|productname)$",
+        ErrorMessage = "SortBy must be price or productName.")]
+    public string SortBy { get; set; } = "productName";
 
-	public string SortOrder { get; set; } = "asc";
+    [RegularExpression(
+        "^(?i)(asc|desc)$",
+        ErrorMessage = "SortOrder must be asc or desc.")]
+    public string SortOrder { get; set; } = "asc";
 
-	public int PageNumber { get; set; } = 1;
+    [Range(1, int.MaxValue)]
+    public int PageNumber { get; set; } = 1;
 
-	public int PageSize { get; set; } = 10;
+    [Range(1, 100)]
+    public int PageSize { get; set; } = 10;
 }

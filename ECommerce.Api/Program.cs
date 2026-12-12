@@ -1,127 +1,208 @@
-using Microsoft.AspNetCore.Identity;
-using ECommerce.Api.Models;
+
+using System.Runtime.ExceptionServices;
 using System.Text;
-using ECommerce.Api.Services;
 using ECommerce.Api.Data;
-using Microsoft.EntityFrameworkCore;
+using ECommerce.Api.Middleware;
+using ECommerce.Api.Models;
+using ECommerce.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddOpenApi();
-builder.Services.AddControllers();
+// STRUCTURED LOGGING
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Logging.AddDebug();
+builder.Logging.SetMinimumLevel(LogLevel.Information);
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AngularApp", policy =>
+// CONTROLLERS AND VALIDATION
+builder.Services
+    .AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
     {
-        policy.WithOrigins("http://localhost:4200")
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
-});
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var problem = new ValidationProblemDetails(
+                context.ModelState)
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Validation Failed",
+                Detail = "One or more validation errors occurred.",
+                Instance = context.HttpContext.Request.Path
+            };
 
+            problem.Extensions["traceId"] =
+                context.HttpContext.TraceIdentifier;
+
+            return new BadRequestObjectResult(problem);
+        };
+    });
+
+builder.Services.AddOpenApi();
+
+// DATABASE
 builder.Services.AddDbContext<ECommerceDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// REPOSITORIES
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
-builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
+
+// SERVICES
+builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<InventoryService>();
 builder.Services.AddScoped<DashboardService>();
-builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserSeeder>();
 
+// PASSWORD HASHING
+builder.Services.AddScoped<
+    IPasswordHasher<User>,
+    PasswordHasher<User>>();
+
+// CORS
+var allowedOrigins =
+    builder.Configuration
+        .GetSection("Cors:AllowedOrigins")
+        .Get<string[]>();
+
+if (allowedOrigins == null || allowedOrigins.Length == 0)
+{
+    allowedOrigins = ["http://localhost:4200"];
+}
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AngularApp", policy =>
+    {
+        policy.WithOrigins(allowedOrigins)
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+// JWT CONFIGURATION
 var jwtKey = builder.Configuration["Jwt:Key"]
-    ?? throw new InvalidOperationException("JWT Key is missing.");
+    ?? throw new InvalidOperationException(
+        "JWT Key is missing.");
 
 var jwtIssuer = builder.Configuration["Jwt:Issuer"]
-    ?? throw new InvalidOperationException("JWT Issuer is missing.");
+    ?? throw new InvalidOperationException(
+        "JWT Issuer is missing.");
 
 var jwtAudience = builder.Configuration["Jwt:Audience"]
-    ?? throw new InvalidOperationException("JWT Audience is missing.");
+    ?? throw new InvalidOperationException(
+        "JWT Audience is missing.");
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtIssuer,
-            ValidAudience = jwtAudience,
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtKey)),
-            ClockSkew = TimeSpan.Zero
-        };
+        options.IncludeErrorDetails =
+            builder.Environment.IsDevelopment();
+
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+
+                ValidIssuer = jwtIssuer,
+                ValidAudience = jwtAudience,
+
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(jwtKey)),
+
+                NameClaimType = System.Security.Claims.ClaimTypes.Name,
+                RoleClaimType = System.Security.Claims.ClaimTypes.Role,
+
+                ClockSkew = TimeSpan.Zero,
+
+                ValidAlgorithms =
+                [
+                    SecurityAlgorithms.HmacSha256
+                ]
+            };
     });
 
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+// DATABASE MIGRATIONS AND OPTIONAL USER SEEDING
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<ECommerceDbContext>();
-    if (db.Database.IsRelational())
-    {
-        await db.Database.MigrateAsync();
-    }
+    var services = scope.ServiceProvider;
+    var logger = services.GetRequiredService<
+        ILoggerFactory>().CreateLogger("DatabaseStartup");
 
-    if (app.Configuration.GetValue<bool>("SeedUsers:Enabled"))
+    try
     {
-        var seeder = scope.ServiceProvider.GetRequiredService<UserSeeder>();
-        await seeder.SeedAsync();
+        var db = services.GetRequiredService<ECommerceDbContext>();
+
+        if (db.Database.IsRelational())
+        {
+            await db.Database.MigrateAsync();
+            logger.LogInformation(
+                "Database migrations completed successfully.");
+        }
+
+        if (app.Configuration.GetValue<bool>(
+            "SeedUsers:Enabled"))
+        {
+            var seeder = services.GetRequiredService<UserSeeder>();
+            await seeder.SeedAsync();
+
+            logger.LogInformation(
+                "User seeding completed successfully.");
+        }
+    }
+    catch (Exception exception)
+    {
+        logger.LogCritical(
+            exception,
+            "Database initialization failed.");
+
+        throw;
     }
 }
 
+// OPENAPI
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+else
+{
+    app.UseHsts();
+}
 
+// MIDDLEWARE PIPELINE
 app.UseHttpsRedirection();
+
 app.UseCors("AngularApp");
+
+// Centralized exception handling
+app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/weatherforecast", () =>
-{
-    var summaries = new[]
-    {
-        "Freezing", "Bracing", "Chilly", "Cool",
-        "Mild", "Warm", "Balmy", "Hot", "Sweltering"
-    };
-
-    return Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast(
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]))
-        .ToArray();
-})
-.WithName("GetWeatherForecast");
-
+// API ENDPOINTS
 app.MapControllers();
 
 app.Run();
 
-record WeatherForecast(
-    DateOnly Date,
-    int TemperatureC,
-    string? Summary)
+public partial class Program
 {
-    public int TemperatureF =>
-        32 + (int)(TemperatureC / 0.5556);
 }
-
-public partial class Program { }

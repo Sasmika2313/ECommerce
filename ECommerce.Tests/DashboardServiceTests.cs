@@ -175,7 +175,7 @@ public class DashboardServiceTests
 
         var result = await service.GetSalesStatisticsAsync(null, null);
 
-        Assert.Equal(1, result.Count);
+        Assert.Single(result);
         Assert.Equal(new DateTime(2026, 12, 1), result[0].Date);
         Assert.Equal(300m, result[0].TotalSales);
         Assert.Equal(2, result[0].OrderCount);
