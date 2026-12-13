@@ -36,7 +36,10 @@ public class AuthService
             .AnyAsync(u => u.Email == email);
 
         if (existingUser)
-            throw new InvalidOperationException("Email is already registered.");
+        {
+            throw new InvalidOperationException(
+                "Email is already registered.");
+        }
 
         var user = new User
         {
@@ -47,10 +50,22 @@ public class AuthService
         };
 
         user.PasswordHash = _passwordHasher.HashPassword(
-            user, request.Password);
+            user,
+            request.Password);
 
         _context.Users.Add(user);
-        await _context.SaveChangesAsync();
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // The unique email index protects against
+            // simultaneous duplicate registration attempts.
+            throw new InvalidOperationException(
+                "Email is already registered.");
+        }
 
         return GenerateToken(user);
     }
@@ -67,10 +82,21 @@ public class AuthService
             return null;
 
         var result = _passwordHasher.VerifyHashedPassword(
-            user, user.PasswordHash, request.Password);
+            user,
+            user.PasswordHash,
+            request.Password);
 
         if (result == PasswordVerificationResult.Failed)
             return null;
+
+        if (result == PasswordVerificationResult.SuccessRehashNeeded)
+        {
+            user.PasswordHash = _passwordHasher.HashPassword(
+                user,
+                request.Password);
+
+            await _context.SaveChangesAsync();
+        }
 
         return GenerateToken(user);
     }
@@ -78,18 +104,29 @@ public class AuthService
     private AuthResponseDto GenerateToken(User user)
     {
         var key = _configuration["Jwt:Key"]
-            ?? throw new InvalidOperationException("JWT Key is missing.");
+            ?? throw new InvalidOperationException(
+                "JWT Key is missing.");
 
-        var issuer = _configuration["Jwt:Issuer"]!;
-        var audience = _configuration["Jwt:Audience"]!;
+        var issuer = _configuration["Jwt:Issuer"]
+            ?? throw new InvalidOperationException(
+                "JWT Issuer is missing.");
+
+        var audience = _configuration["Jwt:Audience"]
+            ?? throw new InvalidOperationException(
+                "JWT Audience is missing.");
 
         var expiresAt = DateTime.UtcNow.AddMinutes(60);
 
         var claims = new[]
         {
-            new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+            new Claim(
+                ClaimTypes.NameIdentifier,
+                user.UserId.ToString()),
+
             new Claim(ClaimTypes.Name, user.Name),
+
             new Claim(ClaimTypes.Email, user.Email),
+
             new Claim(ClaimTypes.Role, user.Role)
         };
 
@@ -97,7 +134,8 @@ public class AuthService
             Encoding.UTF8.GetBytes(key));
 
         var credentials = new SigningCredentials(
-            signingKey, SecurityAlgorithms.HmacSha256);
+            signingKey,
+            SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(
             issuer: issuer,
@@ -108,7 +146,9 @@ public class AuthService
 
         return new AuthResponseDto
         {
-            Token = new JwtSecurityTokenHandler().WriteToken(token),
+            Token = new JwtSecurityTokenHandler()
+                .WriteToken(token),
+
             UserId = user.UserId,
             Name = user.Name,
             Email = user.Email,
